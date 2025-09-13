@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Adaptive Learning Management System</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+    background: #f5f8fa;
+  }
+  h1 {
+    color: #2c3e50;
+  }
+  section {
+    background: white;
+    padding: 20px;
+    margin-bottom: 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgb(0 0 0 / 0.1);
+  }
+  label {
+    display: block;
+    margin-top: 10px;
+  }
+  input, button, select {
+    padding: 8px;
+    margin-top: 5px;
+    width: 100%;
+    max-width: 300px;
+    box-sizing: border-box;
+  }
+  #chartContainer {
+    max-width: 600px;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Adaptive Learning Management System</h1>
+
+<section id="loginSection">
+  <h2>User Login</h2>
+  <form id="loginForm">
+    <label for="username">Username:</label>
+    <input type="text" id="username" required />
+
+    <label for="role">Role:</label>
+    <select id="role" required>
+      <option value="">Select Role</option>
+      <option value="student">Student</option>
+      <option value="teacher">Teacher</option>
+    </select>
+
+    <button type="submit">Login</button>
+  </form>
+  <p id="loginMessage" style="color: green;"></p>
+</section>
+
+<section id="fileUploadSection" style="display:none;">
+  <h2>Upload Study Material</h2>
+  <input type="file" id="studyFile" accept=".pdf,.txt,.doc,.docx" />
+  <button id="uploadBtn">Upload</button>
+  <p id="uploadStatus" style="color: green;"></p>
+</section>
+
+<section id="assessmentSection" style="display:none;">
+  <h2>Assessment Quiz</h2>
+  <p><strong>Question:</strong> What is 2 + 2?</p>
+  <form id="quizForm">
+    <label><input type="radio" name="answer" value="3" required /> 3</label><br />
+    <label><input type="radio" name="answer" value="4" /> 4</label><br />
+    <label><input type="radio" name="answer" value="5" /> 5</label><br />
+    <button type="submit">Submit Answer</button>
+  </form>
+  <p id="quizResult" style="font-weight: bold;"></p>
+</section>
+
+<section id="analyticsSection" style="display:none;">
+  <h2>Performance Analytics</h2>
+  <canvas id="performanceChart" width="600" height="300"></canvas>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const loginForm = document.getElementById('loginForm');
+  const loginMessage = document.getElementById('loginMessage');
+  const fileUploadSection = document.getElementById('fileUploadSection');
+  const assessmentSection = document.getElementById('assessmentSection');
+  const analyticsSection = document.getElementById('analyticsSection');
+  const uploadBtn = document.getElementById('uploadBtn');
+  const uploadStatus = document.getElementById('uploadStatus');
+  const quizForm = document.getElementById('quizForm');
+  const quizResult = document.getElementById('quizResult');
+
+  let loggedInUser = null;
+
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const username = document.getElementById('username').value.trim();
+    const role = document.getElementById('role').value;
+    if (username && role) {
+      loggedInUser = { username, role };
+      loginMessage.textContent = `Welcome, ${username} (${role})!`;
+      // Show relevant sections based on role
+      if (role === 'student') {
+        fileUploadSection.style.display = 'none';
+        assessmentSection.style.display = 'block';
+        analyticsSection.style.display = 'block';
+      } else if (role === 'teacher') {
+        fileUploadSection.style.display = 'block';
+        assessmentSection.style.display = 'none';
+        analyticsSection.style.display = 'block';
+      }
+    }
+  });
+
+  uploadBtn.addEventListener('click', () => {
+    const fileInput = document.getElementById('studyFile');
+    if (fileInput.files.length === 0) {
+      alert('Please select a file to upload.');
+      return;
+    }
+    // Simulate file upload and processing
+    uploadStatus.textContent = 'Uploading and processing file...';
+    setTimeout(() => {
+      uploadStatus.textContent = 'File uploaded and processed successfully!';
+    }, 1500);
+  });
+
+  quizForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const formData = new FormData(quizForm);
+    const answer = formData.get('answer');
+    if (answer === '4') {
+      quizResult.textContent = 'Correct! Well done.';
+      quizResult.style.color = 'green';
+    } else {
+      quizResult.textContent = 'Incorrect. Try again!';
+      quizResult.style.color = 'red';
+    }
+  });
+
+  // Sample data for performance chart
+  const ctx = document.getElementById('performanceChart').getContext('2d');
+  const performanceChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'],
+      datasets: [{
+        label: 'Quiz Scores (%)',
+        data: [75, 80, 85, 90, 92],
+        borderColor: 'rgba(46, 204, 113, 1)',
+        backgroundColor: 'rgba(46, 204, 113, 0.2)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 5,
+      }]
+    },
+    options: {
+      responsive: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          max: 100,
+          title: {
+            display: true,
+            text: 'Score %'
+          }
+        },
+        x: {
+          title: {
+            display: true,
+            text: 'Time (Weeks)'
+          }
+        }
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
